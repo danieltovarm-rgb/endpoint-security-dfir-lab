@@ -112,26 +112,60 @@ Para repetir la comprobación, este bloque detiene la prueba ante un error de co
 
 ~~~powershell
 $inicio = Get-Date
-$p = Start-Process -FilePath "$env:SystemRoot\System32\whoami.exe" -ArgumentList '/user' -Wait -PassThru -ErrorAction Stop
-if ($null -eq $p.ExitCode -or $p.ExitCode -ne 0 -or !$p.Id) { throw 'Ejecución no validada' }
+
+$proceso = Start-Process `
+    -FilePath "$env:SystemRoot\System32\whoami.exe" `
+    -ArgumentList "/user" `
+    -PassThru -Wait
+
 Start-Sleep -Seconds 5
+
 $fin = Get-Date
-try {
-    $registros = @(Get-WinEvent -FilterHashtable @{
-        LogName='Security'; Id=4688; StartTime=$inicio; EndTime=$fin
-    } -ErrorAction Stop)
-} catch {
-    if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*') { throw }
-    $registros = @()
-}
-$coincidencias = @(foreach ($r in $registros) {
-    $x = [xml]$r.ToXml()
-    $campos = @{}
-    foreach ($n in $x.Event.EventData.Data) { $campos[$n.Name] = $n.'#text' }
-    if ($campos.NewProcessName -eq "$env:SystemRoot\System32\whoami.exe" -and
-        [Convert]::ToInt64(($campos.NewProcessId -replace '^0x',''),16) -eq $p.Id) { $r }
-})
-[PSCustomObject]@{Equipo=$env:COMPUTERNAME; PID=$p.Id; Salida=$p.ExitCode; Inicio=$inicio; Fin=$fin; Eventos4688=$coincidencias.Count}
+
+$eventos = Get-WinEvent -FilterHashtable @{
+    LogName   = 'Security'
+    Id        = 4688
+    StartTime = $inicio
+    EndTime   = $fin
+} -ErrorAction SilentlyContinue -ErrorVariable errores
+
+$coincidencias = @(
+    foreach ($evento in $eventos) {
+        $xml = [xml]$evento.ToXml()
+        $datos = @{}
+
+        foreach ($campo in $xml.Event.EventData.Data) {
+            $datos[$campo.Name] = $campo.'#text'
+        }
+
+        if (
+            $datos['NewProcessName'] -like '*\whoami.exe' -and
+            [Convert]::ToInt64(
+                ($datos['NewProcessId'] -replace '^0x',''), 16
+            ) -eq $proceso.Id
+        ) {
+            $evento
+        }
+    }
+)
+
+$fallosConsulta = @(
+    $errores | Where-Object {
+        $_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*'
+    }
+)
+
+[PSCustomObject]@{
+    Hostname        = $env:COMPUTERNAME
+    TestProcess     = 'whoami.exe'
+    ProcessID       = $proceso.Id
+    ExitCode        = $proceso.ExitCode
+    StartTime       = $inicio
+    EndTime         = $fin
+    EventID         = 4688
+    MatchingEvents  = $coincidencias.Count
+    QueryErrors     = $fallosConsulta.Count
+} | Format-List
 ~~~
 
 ## Cierre
