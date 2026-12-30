@@ -80,7 +80,7 @@ Get-AuthenticodeSignature -FilePath $ruta | Format-List Status, Path, SignerCert
 **Dictamen provisional.** La ruta de TiWorker.exe en WinSxS, la firma válida de Microsoft Windows, la identidad del sistema y el contexto temporal son compatibles con mantenimiento legítimo. Verifiqué el archivo disponible al consultar la ruta. Para atribuir el cambio a un paquete concreto habría que correlacionar la hora con los registros de mantenimiento. Evité excluir globalmente el evento 4907.
 
 <a id="visibilidad"></a>
-## Visibilidad antes del endurecimiento
+## Visibilidad antes del hardening
 
 ~~~powershell
 Get-LocalUser | Select-Object Name, Enabled, PasswordRequired, PasswordLastSet
