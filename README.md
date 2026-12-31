@@ -1,11 +1,26 @@
-# endpoint-security-dfir-lab
-Laboratorio de seguridad de endpoints Windows, gestión de riesgos, hardening, ingeniería de detección y análisis forense digital bajo NIST CSF 2.0, ISO 27001 y MITRE ATT&amp;CK.
-
 # Seguridad de endpoints Windows e investigación de eventos
 
-**FIN-PC01 · Laboratorio de Finanzas · Etapas 1 a 4 · 29 de diciembre de 2026**
+**FIN-PC01 · Laboratorio de Finanzas · Etapas 1 a 5 · 30 de diciembre de 2026**
 
-En una estación virtual de Windows 11 Enterprise investigué por qué **4 910 de 5 000 eventos de seguridad** correspondían a cambios de auditoría. También corregí las firmas desactualizadas de Microsoft Defender y evalué qué evidencias podía recuperar antes de instalar Sysmon.
+Laboratorio de seguridad de endpoints Windows, gestión de riesgos,
+hardening, ingeniería de detección y análisis forense digital,
+orientado a la aplicación de NIST CSF 2.0, ISO/IEC 27001,
+CIS Benchmarks y MITRE ATT&CK.
+
+El proyecto simula la protección de una estación de trabajo del
+departamento de Finanzas de una organización ficticia, desde la
+identificación de riesgos hasta la implementación y validación
+técnica de controles de seguridad.
+
+## Resultados principales
+
+### Evaluación inicial e investigación de eventos
+
+En una estación virtual de Windows 11 Enterprise investigué por qué
+**4 910 de 5 000 eventos de seguridad** correspondían a cambios de
+auditoría. También corregí las firmas desactualizadas de Microsoft
+Defender y evalué las capacidades de registro disponibles antes de
+instalar Sysmon.
 
 | Pregunta | Resultado | Evidencia |
 |---|---|---|
@@ -38,11 +53,80 @@ público del endpoint.
 
 [Consultar auditoría, remediación y evidencias técnicas](docs/03-hardening-firewall.md)
 
+### Auditoría y endurecimiento de políticas de autenticación
+
+Desarrollé dos herramientas en PowerShell para evaluar políticas
+locales de autenticación y comparar automáticamente los resultados
+de distintas auditorías.
+
+Evalué las secciones 1.1 y 1.2 del CIS Microsoft Windows 11
+Stand-alone Benchmark v5.0.1 e implementé medidas correctivas
+mediante directivas locales.
+
+| Indicador | Inicial | Intermedio | Final |
+|---|---:|---:|---:|
+| Controles conformes | 3/11 | 8/11 | 11/11 |
+| Incumplimientos | 8 | 3 | 0 |
+| Cumplimiento | 27,27 % | 72,73 % | 100 % |
+| Errores de evaluación | 0 | 0 | 0 |
+
+La comparación automatizada permitió identificar ocho controles
+remediados y ninguna regresión entre las evaluaciones.
+
+Adicionalmente, identifiqué una excepción de expiración de
+contraseña en la cuenta administrativa mediante la revisión
+de sus atributos individuales.
+
+[Consultar metodología, remediación y evidencias](docs/04-autenticacion.md)
+
+## Tecnologías y herramientas utilizadas
+
+| Área | Tecnologías |
+|---|---|
+| Virtualización | Oracle VirtualBox |
+| Sistemas operativos | Windows 11 Enterprise, Kali Linux |
+| Automatización | PowerShell 5.1 |
+| Protección de endpoints | Microsoft Defender Antivirus, Windows Firewall |
+| Administración de seguridad | Local Group Policy, Windows Registry |
+| Investigación de eventos | Windows Event Logs, Get-WinEvent |
+| Gestión de riesgos | Matriz de riesgos, inventario de activos, valoración CID |
+| Marcos y referencias | NIST CSF 2.0, ISO/IEC 27001:2022, CIS Benchmarks |
+
 ## Documentación
 
-- [Alcance y criterios de riesgo](docs/01-alcance.md) · [Inventario de 9 activos](grc/Inventario-CID.xlsx) · [Matriz de 8 escenarios](grc/Matriz-riesgos-FIN-PC01.xlsx)
-- [Configuración, consultas de PowerShell y evidencias](docs/02-infraestructura.md)
+### Gobierno y gestión de riesgos
 
-## Alcance de los resultados
+- [Alcance y criterios de riesgo](docs/01-alcance.md)
+- [Inventario de 9 activos](grc/Inventario-CID.xlsx)
+- [Matriz de 8 escenarios de riesgo](grc/Matriz-riesgos-FIN-PC01.xlsx)
 
-Trabajé con una empresa ficticia y una sola VM. Las cifras describen muestras obtenidas durante el despliegue. Conservé una instantánea para repetir las pruebas. El endurecimiento con CIS, la integración de Sysmon y la validación de detecciones quedan fuera de los resultados de esta fase.
+### Implementación y validación técnica
+
+- [Configuración inicial, consultas de PowerShell e investigación de eventos](docs/02-infraestructura.md)
+- [Auditoría, hardening y validación de Windows Firewall](docs/03-hardening-firewall.md)
+
+### Código y evidencias
+
+- [Scripts de auditoría en PowerShell](scripts/)
+- [Reportes de auditoría en CSV](reports/)
+- [Capturas y evidencias técnicas](screenshots/)
+
+## Alcance y limitaciones
+
+El laboratorio utiliza una organización ficticia y una estación
+de trabajo Windows como activo principal, acompañada de una máquina
+virtual Kali Linux para las pruebas de conectividad y validación
+de controles.
+
+Los porcentajes de cumplimiento corresponden exclusivamente a los
+controles evaluados. El proyecto no constituye una certificación de
+cumplimiento integral de CIS Benchmarks ni de ISO/IEC 27001.
+
+Las pruebas funcionales del firewall se realizaron sobre el perfil
+público. El registro de paquetes descartados del perfil de dominio
+permanece pendiente en la evaluación operativa.
+
+El proyecto continúa en desarrollo. Las etapas posteriores
+contemplarán la gestión de identidades y accesos, la ampliación
+de la telemetría, la ingeniería de detección y la investigación
+forense digital.
