@@ -79,6 +79,20 @@ de sus atributos individuales.
 
 [Consultar metodología, remediación y evidencias](docs/04-autenticacion.md)
 
+### Gestión de identidades y validación de permisos NTFS
+
+Las cuatro cuentas pertenecían a los grupos previstos, pero la carpeta de nóminas heredaba permisos de modificación para usuarios autenticados. Corregí la herencia y configuré el acceso a cuatro directorios por rol con PowerShell.
+
+| Prueba | Resultado |
+|---|---|
+| Acceso a archivos con cuatro identidades | 64/64 operaciones coincidieron con la matriz. Windows permitió 16 y denegó 48. |
+| Ascenso de EMP-001 | 8/8 comprobaciones de apertura. Perdió escritura en Informes y la obtuvo en Aprobaciones. |
+| Baja de EMP-002 | Cuenta deshabilitada y sin rol financiero. EMP-001 quedó como único supervisor. |
+
+![Resultados de las pruebas NTFS por empleado](screenshots/47-iam-functional-validation-summary.png)
+
+[Consultar la matriz de permisos, los scripts y las evidencias de alta, cambio y baja](docs/05-iam-rbac-ntfs.md)
+
 ## Tecnologías y herramientas utilizadas
 
 | Área | Tecnologías |
