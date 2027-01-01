@@ -105,6 +105,7 @@ de sus atributos individuales.
 - [Configuración inicial, consultas de PowerShell e investigación de eventos](docs/02-infraestructura.md)
 - [Auditoría, hardening y validación de Windows Firewall](docs/03-hardening-firewall.md)
 - [Auditoría y hardening de políticas de autenticación](docs/04-autenticacion.md)
+- [Gestión de identidades, RBAC y validación de permisos NTFS](docs/05-iam-rbac-ntfs.md)
 
 ### Código y evidencias
 
